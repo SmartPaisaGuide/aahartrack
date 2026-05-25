@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AaharTrack">
+<meta name="theme-color" content="#E8541A">
+<title>🪔 AaharTrack</title>
+<style>
+:root{--sf:#E8541A;--gd:#F4A826;--gr:#1E8B52;--cr:#FEF8EE;--tx:#1C110A;--mt:#7A5C48;--bd:#F5E6D3;--bl:#5B8DB8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+html,body{height:100%;background:var(--cr);overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;color:var(--tx);font-size:15px}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--cr);position:relative;overflow-x:hidden}
+/* SCREEN TRANSITIONS */
+.screen{display:none}.screen.active{display:block}
+/* SETUP */
+.setup-bg{min-height:100vh;background:linear-gradient(145deg,#E8541A,#F4A826);display:flex;align-items:center;justify-content:center;padding:20px}
+.card-white{background:#fff;border-radius:28px;padding:28px 22px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,.18)}
+.logo{text-align:center;margin-bottom:22px}
+.logo .lamp{font-size:52px;line-height:1}
+.logo h1{font-size:26px;font-weight:800;color:#E8541A;margin-top:6px;letter-spacing:-.5px}
+.logo p{font-size:12px;color:#7A5C48;margin-top:4px}
+.fg{margin-bottom:13px}
+.fg label{font-size:12px;font-weight:700;color:#7A5C48;display:block;margin-bottom:5px;letter-spacing:.3px;text-transform:uppercase}
+.fg input,.fg select{width:100%;padding:12px 14px;border:1.5px solid #F5E6D3;border-radius:12px;font-size:15px;font-family:inherit;color:#1C110A;background:#fff;outline:none;-webkit-appearance:none;appearance:none}
+.fg input:focus,.fg select:focus{border-color:#E8541A;box-shadow:0 0 0 3px rgba(232,84,26,.1)}
+.row2{display:flex;gap:10px}.row2 .fg{flex:1}
+.rg{display:flex;gap:8px}
+.rb{flex:1;padding:11px;border:2px solid #F5E6D3;border-radius:12px;background:#fff;color:#7A5C48;font-weight:700;font-size:13px;cursor:pointer;text-align:center;transition:.15s;font-family:inherit}
+.rb.on{border-color:#E8541A;background:#E8541A;color:#fff}
+.btn-main{width:100%;padding:15px;background:linear-gradient(135deg,#E8541A,#F4A826);color:#fff;border:none;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:8px;box-shadow:0 8px 24px rgba(232,84,26,.35);letter-spacing:.2px}
+.btn-main:active{transform:scale(.98)}
+/* APP HEADER */
+.hdr{background:linear-gradient(135deg,#E8541A 0%,#F4A826 100%);padding:16px 16px 20px;color:#fff;position:relative}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start}
+.hdr-brand{font-size:11px;font-weight:700;opacity:.85;letter-spacing:.5px}
+.hdr-name{font-size:22px;font-weight:800;margin-top:3px;letter-spacing:-.3px}
+.hdr-date{font-size:11px;opacity:.8;margin-top:2px}
+.hdr-badge{background:rgba(255,255,255,.22);border-radius:14px;padding:10px 14px;text-align:center}
+.hdr-badge .n{font-size:21px;font-weight:800;line-height:1}
+.hdr-badge .l{font-size:10px;font-weight:600;opacity:.9}
+.save-tag{display:inline-block;background:rgba(255,255,255,.25);border-radius:99px;font-size:10px;font-weight:700;padding:2px 9px;margin-left:8px;vertical-align:middle}
+/* CONTENT */
+.tc{padding:14px 14px 90px;min-height:100vh}
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1.5px solid #F5E6D3;display:flex;z-index:100;box-shadow:0 -3px 20px rgba(0,0,0,.07);padding-bottom:env(safe-area-inset-bottom)}
+.ni{flex:1;padding:10px 4px 8px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+.ni-ic{font-size:20px;line-height:1}
+.ni-lbl{font-size:10px;font-weight:700;color:#C9B8A8;letter-spacing:.2px}
+.ni.on .ni-lbl{color:#E8541A}
+.ni-bar{height:3px;width:20px;background:#E8541A;border-radius:99px;margin-top:2px}
+/* CARDS */
+.crd{background:#fff;border-radius:20px;padding:16px;margin-bottom:13px;box-shadow:0 3px 16px rgba(232,84,26,.07)}
+.crd-t{font-size:14px;font-weight:800;color:#1C110A;margin-bottom:13px;letter-spacing:-.2px}
+/* RING */
+.ring-wrap{position:relative;flex-shrink:0}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+/* MACRO BAR */
+.mb{margin-bottom:10px}
+.mb-row{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px}
+.mb-lbl{color:#7A5C48}
+.mb-track{height:8px;background:#F5E6D3;border-radius:99px;overflow:hidden}
+.mb-fill{height:100%;border-radius:99px;transition:width .6s ease}
+/* STAT BOX */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sb{background:#FEF8EE;border-radius:14px;padding:12px 13px}
+.sb-l{font-size:11px;font-weight:700;color:#7A5C48;letter-spacing:.3px;text-transform:uppercase}
+.sb-v{font-size:22px;font-weight:800;margin:3px 0 2px;line-height:1}
+.sb-s{font-size:10px;color:#7A5C48}
+/* BMI BAR */
+.bmi-bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(to right,#5B8DB8 0%,#1E8B52 28%,#F4A826 55%,#E8541A 100%);margin:12px 0 5px}
+.bmi-dot{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #E8541A;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:translateX(-50%);transition:left .6s ease}
+.bmi-ls{display:flex;justify-content:space-between;font-size:10px;color:#7A5C48}
+/* SUMMARY ROW */
+.sum{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(232,84,26,.06);display:flex;justify-content:space-between}
+.si{text-align:center}
+.si-ic{font-size:19px;margin-bottom:2px}
+.si-v{font-size:14px;font-weight:800;color:#1C110A}
+.si-l{font-size:10px;color:#7A5C48;font-weight:600}
+/* WATER */
+.wg-row{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:8px 0 10px}
+.wg{background:none;border:none;cursor:pointer;font-size:26px;line-height:1;padding:3px;transition:opacity .15s}
+.wg.off{opacity:.2}
+.w-bar{height:6px;background:#E8F0FF;border-radius:99px;overflow:hidden}
+.w-fill{height:100%;background:#5B8DB8;border-radius:99px;transition:width .4s}
+/* TIP */
+.tip{background:linear-gradient(135deg,#FFF3E4,#FFECD5);border-radius:18px;padding:14px 16px;border:1.5px solid #F4A826}
+.tip-l{font-size:11px;font-weight:700;color:#F4A826;margin-bottom:5px;letter-spacing:.3px;text-transform:uppercase}
+.tip-t{font-size:13px;color:#5C2D0E;line-height:1.65}
+/* FOOD CARD */
+.fc{background:#fff;border-radius:14px;padding:11px 13px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(232,84,26,.07);margin-bottom:9px;border:1.5px solid #FEE8D8}
+.fc-e{font-size:24px;flex-shrink:0}
+.fc-info{flex:1;min-width:0}
+.fc-n{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1C110A}
+.fc-u{font-size:11px;color:#7A5C48;margin-top:1px}
+.fc-mac{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.fc-mac span{font-size:11px;font-weight:700}
+.addbtn{background:#E8541A;border:none;border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:20px;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800}
+.addbtn:active{transform:scale(.92)}
+/* SEARCH */
+.srch{position:relative;margin-bottom:11px}
+.srch-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+.srch input{width:100%;padding:11px 14px 11px 38px;border:1.5px solid #F5E6D3;border-radius:14px;font-size:14px;font-family:inherit;color:#1C110A;background:#fff;outline:none}
+.srch input:focus{border-color:#E8541A}
+/* CHIPS */
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:7px 14px;border-radius:99px;border:none;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s;flex-shrink:0}
+.chip.on{background:#E8541A;color:#fff;box-shadow:0 4px 12px rgba(232,84,26,.35)}
+.chip:not(.on){background:#fff;color:#7A5C48;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+/* DIARY */
+.meal-sec{background:#fff;border-radius:20px;padding:14px;margin-bottom:11px;box-shadow:0 3px 16px rgba(232,84,26,.07)}
+.meal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.meal-t{font-size:14px;font-weight:800;color:#1C110A}
+.meal-r{display:flex;align-items:center;gap:8px}
+.meal-cal{font-size:12px;color:#7A5C48;font-weight:600}
+.mi{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed #F5E6D3}
+.mi:last-child{border-bottom:none}
+.mi-e{font-size:18px;flex-shrink:0}
+.mi-info{flex:1;min-width:0}
+.mi-n{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi-m{font-size:10px;color:#7A5C48;margin-top:1px}
+.mi-cal{font-size:13px;font-weight:800;color:#E8541A;flex-shrink:0}
+.del{background:none;border:none;cursor:pointer;padding:4px;font-size:17px;flex-shrink:0}
+.empty{text-align:center;padding:10px 0;font-size:12px;color:#7A5C48}
+/* PLAN */
+.plan-crd{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 3px 16px rgba(232,84,26,.07);margin-bottom:12px}
+.plan-hdr{padding:14px 15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.plan-arr{font-size:20px;color:#7A5C48;transition:transform .3s;display:inline-block}
+.plan-body{padding:0 15px 15px}
+.pd-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none}
+.pd-row::-webkit-scrollbar{display:none}
+.pdbtn{padding:7px 12px;border-radius:99px;border:none;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s;flex-shrink:0}
+.pm-lbl{font-size:11px;font-weight:700;color:#7A5C48;margin-bottom:4px;letter-spacing:.3px;text-transform:uppercase}
+.pm-txt{font-size:13px;background:#FEF8EE;border-radius:10px;padding:9px 12px;line-height:1.55;margin-bottom:9px}
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.sheet{background:#fff;border-radius:24px 24px 0 0;padding:20px 16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.sh-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.sh-t{font-size:17px;font-weight:800;color:#1C110A;letter-spacing:-.3px}
+.closebtn{background:#FEF8EE;border:none;border-radius:10px;width:33px;height:33px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+.fd-box{background:#FEF8EE;border-radius:14px;padding:16px;text-align:center;margin-bottom:15px}
+.fd-e{font-size:40px;margin-bottom:6px}
+.fd-n{font-size:15px;font-weight:800;color:#1C110A}
+.fd-u{font-size:11px;color:#7A5C48;margin:3px 0 10px}
+.fd-mac{display:flex;justify-content:center;gap:16px}
+.fd-mac span{font-size:12px;font-weight:700}
+.qty-sec label{font-size:12px;font-weight:700;color:#7A5C48;display:block;margin-bottom:8px;letter-spacing:.3px;text-transform:uppercase}
+.qty-row{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.qbtn{width:44px;height:44px;border-radius:13px;border:2px solid #E8541A;background:#fff;color:#E8541A;font-size:24px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.qbtn:active{background:#FEF3E2}
+.qval{flex:1;text-align:center;font-size:22px;font-weight:800;color:#1C110A}
+.mt-lbl{font-size:12px;font-weight:700;color:#7A5C48;margin-bottom:7px;letter-spacing:.3px;text-transform:uppercase}
+.mt-row{display:flex;gap:6px;margin-bottom:15px}
+.mt-btn{flex:1;padding:9px 4px;border:2px solid #F5E6D3;border-radius:12px;background:#fff;color:#7A5C48;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;transition:.15s}
+.mt-btn.on{border-color:#E8541A;background:#FEF3E2;color:#E8541A}
+.btn-confirm{width:100%;padding:15px;background:linear-gradient(135deg,#E8541A,#F4A826);color:#fff;border:none;border-radius:15px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 20px rgba(232,84,26,.3);margin-bottom:8px}
+.btn-confirm:active{transform:scale(.98)}
+.btn-back{width:100%;padding:12px;background:#FEE8D8;color:#E8541A;border:none;border-radius:15px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+/* PROFILE */
+.prof-hdr{background:linear-gradient(135deg,#E8541A,#F4A826);border-radius:20px;padding:22px 18px;text-align:center;color:#fff;margin-bottom:13px}
+.prof-av{font-size:50px;margin-bottom:6px}
+.prof-n{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.prof-s{font-size:12px;opacity:.85;margin-top:4px}
+.rda-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #F5E6D3}
+.rda-row:last-child{border-bottom:none}
+.rda-l{font-size:13px;color:#7A5C48}
+.rda-v{font-size:13px;font-weight:700;color:#1C110A}
+.nw-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px dashed #F5E6D3}
+.nw-item:last-child{border-bottom:none}
+.nw-e{font-size:21px;flex-shrink:0}
+.nw-n{font-size:13px;font-weight:700;margin-bottom:2px}
+.nw-t{font-size:12px;color:#7A5C48;line-height:1.5}
+.edit-btn{width:100%;padding:13px;background:#FEE8D8;border:none;border-radius:15px;color:#E8541A;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;margin-top:12px}
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,#1E8B52,#27AE60);border-radius:16px;padding:14px 16px;margin-bottom:13px;color:#fff;display:flex;gap:12px;align-items:flex-start}
+.install-banner .ib-icon{font-size:28px;flex-shrink:0}
+.ib-title{font-size:13px;font-weight:800;margin-bottom:3px}
+.ib-text{font-size:11px;opacity:.9;line-height:1.5}
+.ib-close{background:rgba(255,255,255,.25);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;padding:5px 10px;margin-top:6px;font-family:inherit}
+/* ANIM */
+@keyframes su{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.su{animation:su .25s ease}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.fi{animation:fi .2s ease}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="s-setup" class="screen active"></div>
+  <div id="s-app" class="screen">
+    <div id="tab-home"></div>
+    <div id="tab-diary"></div>
+    <div id="tab-foods"></div>
+    <div id="tab-plans"></div>
+    <div id="tab-profile"></div>
+    <nav class="bnav" id="bnav"></nav>
+  </div>
+  <div id="modal-root"></div>
+</div>
+<script>
+// ═══════════════════════════════════════════
+//  FOOD DATABASE  (108 items)
+// ═══════════════════════════════════════════
+const FOODS=[
+{id:1,n:"Roti / Chapati",cat:"Grains & Breads",e:"🫓",cal:71,p:2.7,c:15,f:0.4,fi:1.9,u:"1 roti (30g)"},
+{id:2,n:"Whole Wheat Paratha",cat:"Grains & Breads",e:"🫓",cal:157,p:3.5,c:25,f:5,fi:2.5,u:"1 paratha (60g)"},
+{id:3,n:"Stuffed Aloo Paratha",cat:"Grains & Breads",e:"🥔",cal:230,p:4.5,c:36,f:8,fi:3,u:"1 paratha (90g)"},
+{id:4,n:"Naan",cat:"Grains & Breads",e:"🍞",cal:262,p:8.7,c:45,f:5,fi:2,u:"1 piece (90g)"},
+{id:5,n:"Butter Naan",cat:"Grains & Breads",e:"🍞",cal:340,p:9,c:47,f:12,fi:2,u:"1 piece (100g)"},
+{id:6,n:"Puri",cat:"Grains & Breads",e:"🫓",cal:101,p:2,c:13,f:4.7,fi:0.7,u:"1 puri (30g)"},
+{id:7,n:"Bhatura",cat:"Grains & Breads",e:"🫓",cal:210,p:5,c:33,f:7,fi:1.2,u:"1 bhatura (60g)"},
+{id:8,n:"Thepla",cat:"Grains & Breads",e:"🫓",cal:116,p:3.5,c:18,f:3.7,fi:2.8,u:"1 thepla (40g)"},
+{id:9,n:"Bajra Roti",cat:"Grains & Breads",e:"🌾",cal:97,p:3,c:19,f:1.2,fi:3.3,u:"1 roti (30g)"},
+{id:10,n:"Jowar Roti",cat:"Grains & Breads",e:"🌾",cal:104,p:3.2,c:21,f:1,fi:4.8,u:"1 roti (32g)"},
+{id:11,n:"White Rice (cooked)",cat:"Grains & Breads",e:"🍚",cal:130,p:2.7,c:28,f:0.3,fi:0.4,u:"100g"},
+{id:12,n:"Brown Rice (cooked)",cat:"Grains & Breads",e:"🍚",cal:123,p:2.7,c:26,f:1,fi:1.8,u:"100g"},
+{id:13,n:"Poha (cooked)",cat:"Grains & Breads",e:"🍛",cal:250,p:4,c:48,f:5,fi:2,u:"1 bowl (150g)"},
+{id:14,n:"Upma",cat:"Grains & Breads",e:"🍲",cal:215,p:5,c:38,f:6,fi:2.2,u:"1 bowl (150g)"},
+{id:15,n:"Idli",cat:"Grains & Breads",e:"🍥",cal:39,p:2,c:8,f:0.2,fi:0.5,u:"1 idli (40g)"},
+{id:16,n:"Plain Dosa",cat:"Grains & Breads",e:"🫔",cal:133,p:3.5,c:25,f:2,fi:1,u:"1 dosa (75g)"},
+{id:17,n:"Masala Dosa",cat:"Grains & Breads",e:"🫔",cal:280,p:6,c:45,f:9,fi:3,u:"1 masala dosa"},
+{id:18,n:"Uttapam",cat:"Grains & Breads",e:"🍕",cal:170,p:4.5,c:28,f:5,fi:2,u:"1 piece (100g)"},
+{id:19,n:"Medu Vada",cat:"Grains & Breads",e:"🍩",cal:145,p:6,c:20,f:5.5,fi:2.5,u:"1 vada (60g)"},
+{id:20,n:"Sabudana Khichdi",cat:"Grains & Breads",e:"⚪",cal:340,p:3,c:68,f:7,fi:1,u:"1 bowl (150g)"},
+{id:21,n:"Toor Dal (cooked)",cat:"Dals & Legumes",e:"🥣",cal:150,p:10.5,c:25,f:0.7,fi:7.5,u:"1½ katori (225g)"},
+{id:22,n:"Moong Dal (cooked)",cat:"Dals & Legumes",e:"🥣",cal:105,p:7,c:19,f:0.4,fi:6,u:"1 katori (150g)"},
+{id:23,n:"Chana Dal (cooked)",cat:"Dals & Legumes",e:"🥣",cal:164,p:9,c:27,f:2.5,fi:8,u:"1 katori (150g)"},
+{id:24,n:"Masoor Dal (cooked)",cat:"Dals & Legumes",e:"🥣",cal:116,p:9,c:20,f:0.4,fi:8,u:"1 katori (150g)"},
+{id:25,n:"Urad Dal (cooked)",cat:"Dals & Legumes",e:"🥣",cal:127,p:8,c:22,f:0.6,fi:6,u:"1 katori (150g)"},
+{id:26,n:"Rajma (cooked)",cat:"Dals & Legumes",e:"🫘",cal:127,p:8.7,c:22,f:0.5,fi:7,u:"1 katori (150g)"},
+{id:27,n:"Chole / Chickpeas",cat:"Dals & Legumes",e:"🫘",cal:180,p:10,c:30,f:3,fi:9,u:"1 katori (150g)"},
+{id:28,n:"Black Chana",cat:"Dals & Legumes",e:"🫘",cal:164,p:8.7,c:27,f:2.6,fi:7,u:"1 katori (150g)"},
+{id:29,n:"Moong Sprouts",cat:"Dals & Legumes",e:"🌱",cal:30,p:3.2,c:5.9,f:0.2,fi:1.8,u:"100g"},
+{id:30,n:"Dal Makhani",cat:"Dals & Legumes",e:"🍲",cal:316,p:16,c:40,f:10,fi:10,u:"1 bowl (200g)"},
+{id:31,n:"Dal Fry",cat:"Dals & Legumes",e:"🍲",cal:200,p:10,c:27,f:5.5,fi:5.5,u:"1 bowl (200g)"},
+{id:32,n:"Sambar",cat:"Dals & Legumes",e:"🍲",cal:130,p:7,c:20,f:3,fi:4,u:"1 bowl (200g)"},
+{id:33,n:"Soya Chunks (cooked)",cat:"Dals & Legumes",e:"🧆",cal:149,p:15,c:14,f:0.7,fi:0.8,u:"100g"},
+{id:34,n:"Moth Dal (cooked)",cat:"Dals & Legumes",e:"🥣",cal:125,p:8.5,c:21,f:0.5,fi:6,u:"1 katori (150g)"},
+{id:35,n:"Palak Paneer",cat:"Vegetables & Curries",e:"🥬",cal:360,p:18,c:14,f:26,fi:4,u:"1 bowl (200g)"},
+{id:36,n:"Paneer Butter Masala",cat:"Vegetables & Curries",e:"🧀",cal:405,p:16,c:22,f:30,fi:2,u:"1 bowl (200g)"},
+{id:37,n:"Matar Paneer",cat:"Vegetables & Curries",e:"🫛",cal:320,p:15,c:22,f:20,fi:4,u:"1 bowl (200g)"},
+{id:38,n:"Aloo Gobi",cat:"Vegetables & Curries",e:"🥦",cal:178,p:4,c:28,f:6,fi:6,u:"1 bowl (200g)"},
+{id:39,n:"Aloo Matar",cat:"Vegetables & Curries",e:"🥔",cal:200,p:5,c:30,f:7,fi:5,u:"1 bowl (200g)"},
+{id:40,n:"Bhindi Masala",cat:"Vegetables & Curries",e:"🥒",cal:144,p:4,c:20,f:6,fi:6,u:"1 bowl (200g)"},
+{id:41,n:"Baingan Bharta",cat:"Vegetables & Curries",e:"🍆",cal:150,p:4,c:20,f:6,fi:6,u:"1 bowl (200g)"},
+{id:42,n:"Methi Sabzi",cat:"Vegetables & Curries",e:"🌿",cal:100,p:7,c:14,f:3,fi:4,u:"1 bowl (200g)"},
+{id:43,n:"Mixed Veg Curry",cat:"Vegetables & Curries",e:"🥗",cal:190,p:5,c:24,f:8,fi:6,u:"1 bowl (200g)"},
+{id:44,n:"Pav Bhaji",cat:"Vegetables & Curries",e:"🍛",cal:450,p:10,c:68,f:15,fi:8,u:"1 plate"},
+{id:45,n:"Paneer Tikka",cat:"Vegetables & Curries",e:"🧀",cal:300,p:18,c:12,f:21,fi:2,u:"6 pieces (150g)"},
+{id:46,n:"Shahi Paneer",cat:"Vegetables & Curries",e:"👑",cal:450,p:18,c:18,f:36,fi:2,u:"1 bowl (200g)"},
+{id:47,n:"Kadai Paneer",cat:"Vegetables & Curries",e:"🍲",cal:390,p:17,c:16,f:30,fi:3,u:"1 bowl (200g)"},
+{id:48,n:"Navratan Korma",cat:"Vegetables & Curries",e:"🌸",cal:350,p:8,c:38,f:18,fi:5,u:"1 bowl (200g)"},
+{id:49,n:"Lauki Sabzi",cat:"Vegetables & Curries",e:"🥬",cal:90,p:2,c:18,f:1,fi:4,u:"1 bowl (200g)"},
+{id:50,n:"Chole Bhature",cat:"Vegetables & Curries",e:"🍛",cal:600,p:18,c:80,f:22,fi:12,u:"1 plate"},
+{id:51,n:"Rajma Chawal",cat:"Vegetables & Curries",e:"🍱",cal:450,p:14,c:82,f:5,fi:10,u:"1 plate"},
+{id:52,n:"Paneer (full fat)",cat:"Dairy",e:"🧀",cal:296,p:18,c:1.2,f:24,fi:0,u:"100g"},
+{id:53,n:"Low-fat Paneer",cat:"Dairy",e:"🧀",cal:174,p:20,c:2,f:9,fi:0,u:"100g"},
+{id:54,n:"Curd / Dahi",cat:"Dairy",e:"🥛",cal:98,p:3.4,c:4.8,f:7,fi:0,u:"1 bowl (150g)"},
+{id:55,n:"Low-fat Curd",cat:"Dairy",e:"🥛",cal:56,p:4,c:6,f:1.5,fi:0,u:"1 bowl (150g)"},
+{id:56,n:"Buttermilk / Chaas",cat:"Dairy",e:"🥤",cal:40,p:3,c:5,f:1,fi:0,u:"1 glass (200ml)"},
+{id:57,n:"Full Fat Milk",cat:"Dairy",e:"🥛",cal:122,p:6.4,c:9.6,f:6.6,fi:0,u:"1 glass (200ml)"},
+{id:58,n:"Raita",cat:"Dairy",e:"🥣",cal:65,p:3,c:7,f:3,fi:0.5,u:"100g"},
+{id:59,n:"Sweet Lassi",cat:"Dairy",e:"🥤",cal:180,p:6,c:30,f:4,fi:0,u:"1 glass (300ml)"},
+{id:60,n:"Kheer",cat:"Dairy",e:"🍮",cal:220,p:6,c:38,f:5.5,fi:0.5,u:"1 katori (150g)"},
+{id:61,n:"Tofu",cat:"Dairy",e:"🧊",cal:76,p:8,c:1.9,f:4.8,fi:0.3,u:"100g"},
+{id:62,n:"Greek-style Curd",cat:"Dairy",e:"🥛",cal:97,p:10,c:4,f:4,fi:0,u:"1 bowl (150g)"},
+{id:63,n:"Dhokla",cat:"Snacks",e:"🟨",cal:160,p:6,c:28,f:3,fi:2,u:"2 pieces (100g)"},
+{id:64,n:"Khandvi",cat:"Snacks",e:"🟡",cal:142,p:6,c:20,f:4.5,fi:1,u:"100g"},
+{id:65,n:"Besan Chilla",cat:"Snacks",e:"🫓",cal:190,p:8,c:28,f:5,fi:4,u:"1 piece (100g)"},
+{id:66,n:"Bhel Puri",cat:"Snacks",e:"🍿",cal:200,p:5,c:38,f:5,fi:3,u:"1 plate (150g)"},
+{id:67,n:"Vada Pav",cat:"Snacks",e:"🍔",cal:350,p:9,c:52,f:12,fi:3,u:"1 vada pav"},
+{id:68,n:"Roasted Chana",cat:"Snacks",e:"🫘",cal:100,p:5.5,c:16,f:1.7,fi:4.5,u:"1 handful (30g)"},
+{id:69,n:"Peanuts (roasted)",cat:"Snacks",e:"🥜",cal:170,p:7.8,c:5,f:14.7,fi:2.5,u:"1 handful (30g)"},
+{id:70,n:"Khakhra",cat:"Snacks",e:"🫓",cal:100,p:3.5,c:18,f:2,fi:2.5,u:"2 pieces (35g)"},
+{id:71,n:"Samosa",cat:"Snacks",e:"🔺",cal:262,p:4,c:32,f:13,fi:2,u:"1 samosa (100g)"},
+{id:72,n:"Pakora (veg)",cat:"Snacks",e:"🧅",cal:280,p:8,c:30,f:15,fi:3,u:"4 pieces (100g)"},
+{id:73,n:"Aloo Tikki",cat:"Snacks",e:"🫔",cal:185,p:3.5,c:30,f:6.5,fi:2.5,u:"2 tikkis (100g)"},
+{id:74,n:"Murukku",cat:"Snacks",e:"🌀",cal:165,p:3,c:22,f:7.5,fi:1,u:"4 pieces (40g)"},
+{id:75,n:"Vegetable Biryani",cat:"Rice Dishes",e:"🍛",cal:380,p:8,c:65,f:10,fi:5,u:"1 plate (250g)"},
+{id:76,n:"Lemon Rice",cat:"Rice Dishes",e:"🍚",cal:290,p:5,c:56,f:6,fi:2,u:"1 bowl (200g)"},
+{id:77,n:"Curd Rice",cat:"Rice Dishes",e:"🍚",cal:260,p:6,c:44,f:5,fi:1,u:"1 bowl (200g)"},
+{id:78,n:"Jeera Rice",cat:"Rice Dishes",e:"🍚",cal:290,p:5,c:58,f:5.5,fi:1,u:"1 bowl (200g)"},
+{id:79,n:"Khichdi",cat:"Rice Dishes",e:"🍲",cal:310,p:10,c:56,f:5,fi:4,u:"1 bowl (250g)"},
+{id:80,n:"Veg Fried Rice",cat:"Rice Dishes",e:"🍳",cal:320,p:7,c:60,f:7,fi:3,u:"1 bowl (200g)"},
+{id:81,n:"Pongal",cat:"Rice Dishes",e:"🍲",cal:280,p:8,c:50,f:6,fi:3,u:"1 bowl (200g)"},
+{id:82,n:"Tamarind Rice",cat:"Rice Dishes",e:"🍚",cal:320,p:5,c:62,f:7,fi:2,u:"1 bowl (200g)"},
+{id:83,n:"Bisibele Bath",cat:"Rice Dishes",e:"🍲",cal:350,p:9,c:60,f:8,fi:5,u:"1 bowl (250g)"},
+{id:84,n:"Rasam",cat:"Soups & Drinks",e:"🍵",cal:60,p:2,c:10,f:1.5,fi:1.5,u:"1 bowl (200ml)"},
+{id:85,n:"Tomato Soup",cat:"Soups & Drinks",e:"🍅",cal:90,p:2,c:14,f:3,fi:2,u:"1 bowl (200ml)"},
+{id:86,n:"Vegetable Soup",cat:"Soups & Drinks",e:"🥣",cal:75,p:2,c:12,f:2,fi:2.5,u:"1 bowl (200ml)"},
+{id:87,n:"Haldi Doodh",cat:"Soups & Drinks",e:"🥛",cal:130,p:6.5,c:12,f:6.5,fi:0,u:"1 glass (200ml)"},
+{id:88,n:"Masala Chai",cat:"Soups & Drinks",e:"🍵",cal:60,p:2,c:8,f:2,fi:0,u:"1 cup (150ml)"},
+{id:89,n:"Coconut Water",cat:"Soups & Drinks",e:"🥥",cal:45,p:0.5,c:10.5,f:0.5,fi:0,u:"1 glass (240ml)"},
+{id:90,n:"Mango Lassi",cat:"Soups & Drinks",e:"🥭",cal:200,p:5,c:36,f:4,fi:1,u:"1 glass (300ml)"},
+{id:91,n:"Banana",cat:"Fruits",e:"🍌",cal:89,p:1.1,c:23,f:0.3,fi:2.6,u:"1 medium (100g)"},
+{id:92,n:"Apple",cat:"Fruits",e:"🍎",cal:78,p:0.4,c:21,f:0.3,fi:3.6,u:"1 medium (150g)"},
+{id:93,n:"Mango",cat:"Fruits",e:"🥭",cal:90,p:1.2,c:22.5,f:0.6,fi:2.4,u:"1 cup (150g)"},
+{id:94,n:"Papaya",cat:"Fruits",e:"🍈",cal:65,p:0.75,c:16.5,f:0.45,fi:2.55,u:"1 cup (150g)"},
+{id:95,n:"Guava",cat:"Fruits",e:"🍐",cal:68,p:2.6,c:14,f:1,fi:5.4,u:"1 medium (100g)"},
+{id:96,n:"Orange",cat:"Fruits",e:"🍊",cal:61,p:1.2,c:15.6,f:0.13,fi:3.1,u:"1 medium (130g)"},
+{id:97,n:"Pomegranate",cat:"Fruits",e:"🔴",cal:83,p:1.7,c:19,f:1.2,fi:4,u:"100g seeds"},
+{id:98,n:"Watermelon",cat:"Fruits",e:"🍉",cal:60,p:1.2,c:15.2,f:0.4,fi:0.8,u:"1 slice (200g)"},
+{id:99,n:"Almonds",cat:"Nuts & Seeds",e:"🌰",cal:174,p:6.3,c:6.6,f:15,fi:3.7,u:"10 almonds (30g)"},
+{id:100,n:"Cashews",cat:"Nuts & Seeds",e:"🥜",cal:165,p:5.4,c:9,f:13.2,fi:1,u:"10 cashews (30g)"},
+{id:101,n:"Walnuts",cat:"Nuts & Seeds",e:"🌰",cal:196,p:4.5,c:4.1,f:19.5,fi:2,u:"5 walnuts (30g)"},
+{id:102,n:"Flaxseeds",cat:"Nuts & Seeds",e:"🌾",cal:80,p:2.7,c:4.3,f:6.3,fi:4,u:"1 tbsp (15g)"},
+{id:103,n:"Sesame Seeds (til)",cat:"Nuts & Seeds",e:"🌾",cal:86,p:2.6,c:3.5,f:7.5,fi:1.7,u:"1 tbsp (15g)"},
+{id:104,n:"Gulab Jamun",cat:"Sweets",e:"🟫",cal:193,p:3.5,c:33,f:6,fi:0,u:"1 piece (50g)"},
+{id:105,n:"Sooji Halwa",cat:"Sweets",e:"🟡",cal:380,p:5,c:58,f:14,fi:1,u:"1 katori (100g)"},
+{id:106,n:"Besan Ladoo",cat:"Sweets",e:"🟡",cal:146,p:3,c:20,f:6.5,fi:1,u:"1 ladoo (35g)"},
+{id:107,n:"Gajar Halwa",cat:"Sweets",e:"🥕",cal:240,p:5,c:34,f:10,fi:2,u:"1 katori (100g)"},
+{id:108,n:"Jalebi",cat:"Sweets",e:"🌀",cal:370,p:3,c:70,f:8,fi:0,u:"100g (2 medium)"},
+];
+const CATS=["All",...[...new Set(FOODS.map(f=>f.cat))]];
+const TIPS=["🌿 Start your day with warm water + lemon to kickstart metabolism.","🥗 Fill half your thali with colourful sabzis for maximum micronutrients.","🫘 Dal at every meal ensures you meet your protein needs.","🧘 Eat slowly — it takes 20 min for your brain to register fullness.","🌾 Switch to bajra or jowar roti a few days a week for extra fibre.","🥛 Curd aids digestion — include it at lunch rather than dinner.","🌱 Sprouts are nature's multivitamin — add them to your breakfast.","🍵 Replace afternoon chai with haldi doodh for anti-inflammatory benefits.","💧 Drink a glass of water before each meal to control portions.","🌰 A handful of mixed nuts daily supports heart health and satiety.","🧂 Use rock salt & minimal oil; flavour with cumin, turmeric & coriander.","🥦 Steam vegetables instead of overcooking to preserve vitamins."];
+const PLANS=[
+{t:"🥗 Weight Loss",s:"~1400–1600 kcal/day",c:"#1E8B52",days:[
+{d:"Mon",b:"Moong Dal Chilla (2) + Low-fat Curd",l:"2 Rotis + Dal Fry + Bhindi Masala",sn:"Roasted Chana + Coconut Water",di:"Khichdi + Raita + Salad"},
+{d:"Tue",b:"Poha with peanuts + Masala Chai",l:"Brown Rice + Sambar + Mixed Veg",sn:"Moong Sprouts Chaat",di:"2 Rotis + Palak Dal + Curd"},
+{d:"Wed",b:"Idli (3) + Sambar + Coconut Chutney",l:"2 Rotis + Chole + Raita",sn:"1 Fruit + 5 Almonds",di:"Veg Soup + 1 Roti + Curd Rice"},
+{d:"Thu",b:"Besan Chilla + Buttermilk",l:"Jeera Rice + Masoor Dal + Lauki",sn:"Khakhra (2) + Chaas",di:"2 Bajra Rotis + Methi + Curd"},
+{d:"Fri",b:"Upma + 1 Banana + Haldi Doodh",l:"2 Rotis + Rajma + Salad",sn:"Guava + Peanuts",di:"Uttapam + Sambar + Chutney"},
+{d:"Sat",b:"Plain Dosa + Sambar",l:"Brown Rice + Dal Tadka + Mixed Veg",sn:"Dhokla (2) + Green Tea",di:"Khichdi + Raita"},
+{d:"Sun",b:"Thepla (2) + Low-fat Curd",l:"Veg Biryani (small) + Raita",sn:"Seasonal Fruit Bowl",di:"2 Rotis + Dal + Salad"},
+]},
+{t:"💪 High Protein",s:"~70–90g protein/day",c:"#E8541A",days:[
+{d:"Mon",b:"Paneer Bhurji + 2 Rotis + Milk",l:"Soya Chunks + Rajma + Rice",sn:"Greek Curd + Roasted Chana",di:"Palak Paneer + 2 Rotis + Curd"},
+{d:"Tue",b:"Moong Dal Chilla (3) + Paneer",l:"Chole + Brown Rice + Raita",sn:"Sprouted Moong + Almonds",di:"Dal Makhani + 2 Rotis + Salad"},
+{d:"Wed",b:"Idli (4) + Sambar",l:"Matar Paneer + Jeera Rice + Dal",sn:"Peanuts + Buttermilk",di:"Besan Chilla + Curd + Veg Soup"},
+{d:"Thu",b:"Poha with peanuts + Haldi Milk",l:"Rajma Chawal + Onion Raita",sn:"Paneer cubes (50g) + Chaas",di:"2 Rotis + Chana Dal + Palak"},
+{d:"Fri",b:"Paneer Paratha (1) + Curd",l:"Soya Bhurji + Rice + Sambar",sn:"Sprouted Black Chana Chaat",di:"Khichdi + Curd"},
+{d:"Sat",b:"Masala Dosa + Sambar + Chutney",l:"Shahi Paneer + 2 Rotis + Dal",sn:"Roasted Chana + Fruit",di:"Tofu Stir Fry + Rice + Curd"},
+{d:"Sun",b:"Besan Chilla (2) + Greek Curd + Nuts",l:"Chole Bhature + Lassi",sn:"Mixed Nuts",di:"Dal Tadka + 3 Rotis + Mixed Veg"},
+]},
+{t:"⚖️ Balanced Maintenance",s:"~1800–2100 kcal/day",c:"#F4A826",days:[
+{d:"Mon",b:"Poha + 1 Banana + Masala Chai",l:"3 Rotis + Dal + Aloo Gobi + Curd",sn:"Seasonal Fruit + Chaas",di:"2 Rotis + Paneer Sabzi + Raita"},
+{d:"Tue",b:"Idli (4) + Sambar + Coconut Chutney",l:"Rice + Dal + Mixed Veg + Papad",sn:"Dhokla + Green Tea",di:"Khichdi + Raita + Pickle"},
+{d:"Wed",b:"Thepla (2) + Curd + 1 Apple",l:"Rajma + Rice + Raita",sn:"Peanuts + Coconut Water",di:"3 Rotis + Bhindi + Dal + Salad"},
+{d:"Thu",b:"Upma + Haldi Milk + 5 Almonds",l:"Chole + Rice + Onion Raita",sn:"Fruit Bowl",di:"2 Rotis + Palak Paneer + Rasam"},
+{d:"Fri",b:"Dosa + Sambar + Chutney",l:"3 Rotis + Dal + Aloo Matar",sn:"Bhel Puri (light) + Chaas",di:"Veg Biryani + Raita"},
+{d:"Sat",b:"Paratha (1) + Curd + Pickle",l:"Pav Bhaji + Salad",sn:"Khakhra + Coconut Water",di:"Khichdi + Sambar + Papad"},
+{d:"Sun",b:"Besan Chilla (2) + Curd + Mango",l:"Paneer Butter Masala + Naan + Lassi",sn:"Fruit Chaat",di:"Dal + Rice + Sautéed Veggies"},
+]},
+];
+const MEAL_LABELS={breakfast:"☕ Breakfast",lunch:"🍽️ Lunch",dinner:"🌙 Dinner",snacks:"🥜 Snacks"};
+const MEALS=["breakfast","lunch","dinner","snacks"];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+const today=()=>new Date().toISOString().split("T")[0];
+let S={
+  tab:"home",
+  profile:null,
+  log:{breakfast:[],lunch:[],dinner:[],snacks:[]},
+  water:0,
+  modal:false,
+  addTo:"breakfast",
+  selFood:null,
+  qty:1,
+  dbCat:"All",
+  dbQ:"",
+  mQ:"",
+  planOpen:[false,false,false],
+  planDay:[0,0,0],
+  showBanner:true,
+  tipIdx:Math.floor(Math.random()*TIPS.length),
+  sf:{name:"",age:"25",gender:"male",weight:"70",height:"170",activity:"moderate",goal:"maintain"}
+};
+
+// ═══════════════════════════════════════════
+//  LOCALSTORAGE
+// ═══════════════════════════════════════════
+function lsSave(k,v){try{localStorage.setItem("aahar_"+k,JSON.stringify(v));}catch(e){console.warn("Save failed",e);}}
+function lsLoad(k,d){try{const v=localStorage.getItem("aahar_"+k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
+function saveAll(){
+  lsSave("profile",S.profile);
+  lsSave("log_"+today(),S.log);
+  lsSave("water_"+today(),S.water);
+}
+function loadAll(){
+  S.profile=lsLoad("profile",null);
+  S.log=lsLoad("log_"+today(),{breakfast:[],lunch:[],dinner:[],snacks:[]});
+  S.water=lsLoad("water_"+today(),0);
+  S.showBanner=lsLoad("banner_dismissed",true);
+}
+
+// ═══════════════════════════════════════════
+//  CALCULATIONS
+// ═══════════════════════════════════════════
+const actF={sedentary:1.2,light:1.375,moderate:1.55,active:1.725,veryactive:1.9};
+function calcBMI(w,h){return +(w/((h/100)**2)).toFixed(1);}
+function bmiSt(b){return b<18.5?{l:"Underweight",c:"#5B8DB8"}:b<23?{l:"Normal ✓",c:"#1E8B52"}:b<25?{l:"Overweight",c:"#F4A826"}:{l:"Obese",c:"#E8541A"};}
+function calcBMR(p){return p.gender==="male"?10*p.weight+6.25*p.height-5*p.age+5:10*p.weight+6.25*p.height-5*p.age-161;}
+function calcTDEE(p){return Math.round(calcBMR(p)*(actF[p.activity]||1.55));}
+function calGoal(p){const t=calcTDEE(p);return p.goal==="lose"?t-400:p.goal==="gain"?t+300:t;}
+function getTotals(){
+  const all=[...S.log.breakfast,...S.log.lunch,...S.log.dinner,...S.log.snacks];
+  return all.reduce((a,i)=>({cal:a.cal+i.cal,p:a.p+i.p,c:a.c+i.c,f:a.f+i.f,fi:a.fi+i.fi}),{cal:0,p:0,c:0,f:0,fi:0});
+}
+function mealCal(m){return Math.round(S.log[m].reduce((a,i)=>a+i.cal,0));}
+
+// ═══════════════════════════════════════════
+//  SVG RING
+// ═══════════════════════════════════════════
+function ring(val,max,sz,sw,color,inner){
+  const r=(sz-sw)/2,circ=2*Math.PI*r,off=Math.max(0,circ-(Math.min(val/max,1)*circ));
+  const col=val>max?"#E84141":color;
+  return `<div class="ring-wrap" style="width:${sz}px;height:${sz}px;flex-shrink:0">
+    <svg width="${sz}" height="${sz}" style="transform:rotate(-90deg);display:block">
+      <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#F5E6D3" stroke-width="${sw}"/>
+      <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}"
+        stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" stroke-linecap="round"
+        style="transition:stroke-dashoffset .7s ease"/>
+    </svg>
+    <div class="ring-center">${inner}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  HTML HELPERS
+// ═══════════════════════════════════════════
+function mbar(lbl,val,goal,color){
+  const pct=Math.min((val/goal)*100,100).toFixed(1);
+  return `<div class="mb">
+    <div class="mb-row"><span class="mb-lbl">${lbl}</span><span style="color:${color};font-weight:700">${Math.round(val)}g <span style="color:#7A5C48;font-weight:500">/ ${Math.round(goal)}g</span></span></div>
+    <div class="mb-track"><div class="mb-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+function mbarCal(lbl,val,goal,color){
+  const pct=Math.min((val/goal)*100,100).toFixed(1);
+  return `<div class="mb">
+    <div class="mb-row"><span class="mb-lbl">${lbl}</span><span style="color:${color};font-weight:700">${Math.round(val)} <span style="color:#7A5C48;font-weight:500">/ ${goal} kcal</span></span></div>
+    <div class="mb-track"><div class="mb-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+function fcard(f,compact,showAdd){
+  return `<div class="fc" style="${compact?"padding:9px 12px;margin-bottom:7px":""}">
+    <span class="fc-e" style="${compact?"font-size:20px":""}">${f.e}</span>
+    <div class="fc-info">
+      <div class="fc-n">${f.n}</div>
+      <div class="fc-u">${f.u}</div>
+      <div class="fc-mac">
+        <span style="color:#E8541A">${f.cal} kcal</span>
+        <span style="color:#5B8DB8">P:${f.p}g</span>
+        <span style="color:#F4A826">C:${f.c}g</span>
+        <span style="color:#1E8B52">F:${f.f}g</span>
+      </div>
+    </div>
+    ${showAdd?`<button class="addbtn" onclick="pickFood(${f.id})">+</button>`:""}
+  </div>`;
+}
+function sumRow(items){
+  return `<div class="sum">${items.map(([ic,v,l])=>`<div class="si"><div class="si-ic">${ic}</div><div class="si-v">${v}</div><div class="si-l">${l}</div></div>`).join("")}</div>`;
+}
+
+// ═══════════════════════════════════════════
+//  HEADER
+// ═══════════════════════════════════════════
+function hdr(title,sub,showBadge){
+  const T=getTotals();const p=S.profile;const goal=calGoal(p);const rem=goal-Math.round(T.cal);
+  const dateStr=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+  return `<div class="hdr">
+    <div class="hdr-top">
+      <div>
+        <div class="hdr-brand">🪔 AAHARTRACK</div>
+        <div class="hdr-name">${title}</div>
+        <div class="hdr-date">${sub||dateStr}</div>
+      </div>
+      ${showBadge!==false?`<div class="hdr-badge"><div class="n">${rem}</div><div class="l">kcal left</div></div>`:""}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  INSTALL BANNER
+// ═══════════════════════════════════════════
+function installBanner(){
+  if(!S.showBanner)return"";
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isAndroid=/Android/.test(navigator.userAgent);
+  if(!isIOS&&!isAndroid)return"";
+  const msg=isIOS
+    ?"Tap <b>Share ↑</b> → <b>Add to Home Screen</b> to install. Then data is saved permanently!"
+    :"Tap <b>⋮ Menu</b> → <b>Add to Home Screen</b> to install for permanent data storage.";
+  return `<div class="install-banner">
+    <div class="ib-icon">📲</div>
+    <div>
+      <div class="ib-title">Install for permanent storage</div>
+      <div class="ib-text">${msg}</div>
+      <button class="ib-close" onclick="dismissBanner()">Got it ✓</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  TAB: HOME (DASHBOARD)
+// ═══════════════════════════════════════════
+function renderHome(){
+  const p=S.profile,T=getTotals();
+  const bmi=calcBMI(p.weight,p.height),bs=bmiSt(bmi);
+  const bmr=Math.round(calcBMR(p)),tdee=calcTDEE(p),goal=calGoal(p);
+  const protG=Math.round(p.weight),carbG=Math.round((goal*0.5)/4),fatG=Math.round((goal*0.27)/9);
+  const bmiPct=Math.min(Math.max(((bmi-16)/(32-16))*100,2),95);
+
+  return `${hdr("Namaste, "+p.name+" 🙏")}
+  <div class="tc su">
+    ${installBanner()}
+    <div class="crd" style="display:flex;gap:14px;align-items:center">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        ${ring(T.cal,goal,148,15,"#E8541A",`<span style="font-size:21px;font-weight:800;color:#1C110A;line-height:1">${Math.round(T.cal)}</span><span style="font-size:10px;color:#7A5C48">of ${goal}</span>`)}
+        <span style="font-size:11px;color:#7A5C48">Goal <b style="color:#E8541A">${goal} kcal</b></span>
+      </div>
+      <div style="flex:1;min-width:0">
+        ${mbar("Protein",T.p,protG,"#E8541A")}
+        ${mbar("Carbs",T.c,carbG,"#F4A826")}
+        ${mbar("Fat",T.f,fatG,"#1E8B52")}
+        ${mbar("Fibre",T.fi,30,"#9B59B6")}
+      </div>
+    </div>
+    ${sumRow([["🔥",Math.round(T.cal),"Calories"],["💪",Math.round(T.p)+"g","Protein"],["⚡",Math.round(T.c)+"g","Carbs"],["🫒",Math.round(T.f)+"g","Fat"]])}
+    <div class="crd">
+      <div class="crd-t">⚖️ Body Stats</div>
+      <div class="sg">
+        <div class="sb"><div class="sb-l">BMI</div><div class="sb-v" style="color:${bs.c}">${bmi}</div><div class="sb-s">${bs.l}</div></div>
+        <div class="sb"><div class="sb-l">BMR</div><div class="sb-v" style="color:#E8541A">${bmr}</div><div class="sb-s">kcal at rest</div></div>
+        <div class="sb"><div class="sb-l">TDEE</div><div class="sb-v" style="color:#F4A826">${tdee}</div><div class="sb-s">daily expenditure</div></div>
+        <div class="sb"><div class="sb-l">Cal Goal</div><div class="sb-v" style="color:#1E8B52">${goal}</div><div class="sb-s">${p.goal} weight</div></div>
+      </div>
+      <div class="bmi-bar"><div class="bmi-dot" style="left:${bmiPct}%;border-color:${bs.c}"></div></div>
+      <div class="bmi-ls"><span>16</span><span>18.5</span><span>23</span><span>25</span><span>30+</span></div>
+      <div style="font-size:10px;color:#7A5C48;text-align:center;margin-top:5px">Indian BMI standards — overweight ≥ 23</div>
+    </div>
+    <div class="crd">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="crd-t" style="margin:0">💧 Water Intake</div>
+        <span style="font-size:13px;font-weight:700;color:#5B8DB8">${S.water}/8 glasses</span>
+      </div>
+      <div class="wg-row">${Array.from({length:8},(_,i)=>`<button class="wg ${i<S.water?"":"off"}" onclick="tapWater(${i})">💧</button>`).join("")}</div>
+      <div class="w-bar"><div class="w-fill" style="width:${(S.water/8)*100}%"></div></div>
+    </div>
+    <div class="tip"><div class="tip-l">💡 Today's Tip</div><div class="tip-t">${TIPS[S.tipIdx]}</div></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  TAB: DIARY
+// ═══════════════════════════════════════════
+function renderDiary(){
+  const T=getTotals();
+  return `${hdr("Food Diary 📔","Today · "+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}))}
+  <div class="tc su">
+    ${sumRow([["🔥",Math.round(T.cal),"kcal"],["💪",Math.round(T.p)+"g","Protein"],["⚡",Math.round(T.c)+"g","Carbs"],["🌿",Math.round(T.fi)+"g","Fibre"]])}
+    ${MEALS.map(m=>`
+    <div class="meal-sec">
+      <div class="meal-hdr">
+        <div class="meal-t">${MEAL_LABELS[m]}</div>
+        <div class="meal-r">
+          <span class="meal-cal">${mealCal(m)} kcal</span>
+          <button class="addbtn" style="width:30px;height:30px;font-size:18px" onclick="openModal('${m}')">+</button>
+        </div>
+      </div>
+      ${S.log[m].length===0
+        ?`<div class="empty">Nothing logged yet — tap + to add</div>`
+        :S.log[m].map(item=>`<div class="mi">
+          <span class="mi-e">${item.e}</span>
+          <div class="mi-info"><div class="mi-n">${item.n}</div><div class="mi-m">P:${item.p}g · C:${item.c}g · F:${item.f}g · Fi:${item.fi}g</div></div>
+          <span class="mi-cal">${item.cal}</span>
+          <button class="del" onclick="delItem('${m}',${item.key})">🗑️</button>
+        </div>`).join("")}
+    </div>`).join("")}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  TAB: FOODS DATABASE
+// ═══════════════════════════════════════════
+function renderFoods(){
+  const q=S.dbQ.toLowerCase();
+  const list=FOODS.filter(f=>(S.dbCat==="All"||f.cat===S.dbCat)&&f.n.toLowerCase().includes(q));
+  return `${hdr("Food Database 📚","108 Indian vegetarian foods",false)}
+  <div class="tc su">
+    <div class="srch"><span class="srch-ic">🔍</span>
+      <input id="dbq" value="${S.dbQ}" placeholder="Search Indian foods…" oninput="dbSearch(this.value)" autocomplete="off">
+    </div>
+    <div class="chips">${CATS.map(c=>`<button class="chip ${S.dbCat===c?"on":""}" onclick="setDbCat('${c}')">${c}</button>`).join("")}</div>
+    <div style="font-size:12px;color:#7A5C48;margin-bottom:9px">${list.length} foods</div>
+    <div id="dblist">${list.map(f=>fcard(f,false,true)).join("")}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  TAB: MEAL PLANS
+// ═══════════════════════════════════════════
+function renderPlans(){
+  return `${hdr("Meal Plans ⭐","Research-backed Indian plans",false)}
+  <div class="tc su">
+    <p style="font-size:13px;color:#7A5C48;margin-bottom:14px">Tap a plan to see your full 7-day guide.</p>
+    ${PLANS.map((pl,pi)=>{
+      const open=S.planOpen[pi],day=S.planDay[pi],d=pl.days[day];
+      return `<div class="plan-crd">
+        <div class="plan-hdr" style="border-left:5px solid ${pl.c}" onclick="togglePlan(${pi})">
+          <div><div style="font-size:14px;font-weight:800">${pl.t}</div><div style="font-size:12px;color:#7A5C48;margin-top:2px">${pl.s}</div></div>
+          <span class="plan-arr" style="transform:${open?"rotate(180deg)":"none"}">⌄</span>
+        </div>
+        ${open?`<div class="plan-body fi">
+          <div class="pd-row">${pl.days.map((dd,di)=>`<button class="pdbtn" style="background:${di===day?pl.c:"#FEF3E2"};color:${di===day?"#fff":"#7A5C48"}" onclick="setPlanDay(${pi},${di})">${dd.d}</button>`).join("")}</div>
+          ${[["☕","Breakfast",d.b],["🍽️","Lunch",d.l],["🥜","Snack",d.sn],["🌙","Dinner",d.di]].map(([ic,lbl,txt])=>`<div class="pm-lbl">${ic} ${lbl}</div><div class="pm-txt">${txt}</div>`).join("")}
+        </div>`:""}
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  TAB: PROFILE
+// ═══════════════════════════════════════════
+function renderProfile(){
+  const p=S.profile,T=getTotals();
+  const bmi=calcBMI(p.weight,p.height),bs=bmiSt(bmi);
+  const goal=calGoal(p),protG=Math.round(p.weight),carbG=Math.round((goal*0.5)/4),fatG=Math.round((goal*0.27)/9);
+  return `${hdr("My Profile 👤",`${p.age} yrs · ${p.weight} kg · ${p.height} cm`,false)}
+  <div class="tc su">
+    <div class="prof-hdr">
+      <div class="prof-av">🧘</div>
+      <div class="prof-n">${p.name}</div>
+      <div class="prof-s">${p.gender} · BMI ${bmi} (${bs.l}) · Goal: ${p.goal} weight</div>
+    </div>
+    <div class="crd">
+      <div class="crd-t">📊 Today's Progress</div>
+      ${mbarCal("Calories",T.cal,goal,"#E8541A")}
+      ${mbar("Protein",T.p,protG,"#E8541A")}
+      ${mbar("Carbohydrates",T.c,carbG,"#F4A826")}
+      ${mbar("Fat",T.f,fatG,"#1E8B52")}
+      ${mbar("Dietary Fibre",T.fi,30,"#9B59B6")}
+    </div>
+    <div class="crd">
+      <div class="crd-t">🧬 Indian RDA Reference</div>
+      ${[["Energy",`${goal} kcal/day`],["Protein",`${protG}g/day (1g/kg body wt)`],["Carbohydrates",`${carbG}g/day (~50%)`],["Dietary Fat",`${fatG}g/day (~27%)`],["Dietary Fibre","25–30g/day"],["Iron",p.gender==="female"?"21 mg/day":"17 mg/day"],["Calcium","1000 mg/day"],["Vitamin B12","2.2 µg/day"],["Vitamin D","600 IU/day"],["Zinc","10–12 mg/day"],["Folate","200 µg/day"]].map(([l,v])=>`<div class="rda-row"><span class="rda-l">${l}</span><span class="rda-v">${v}</span></div>`).join("")}
+    </div>
+    <div class="crd">
+      <div class="crd-t">🌿 Watch These Nutrients</div>
+      ${[{e:"💊",n:"Vitamin B12 ⚠️",t:"Not present in plant foods. Use fortified dairy or a daily B12 supplement.",urg:true},{e:"💪",n:"Protein",t:"Combine dal + roti/rice at every meal for a complete amino acid profile."},{e:"🩸",n:"Iron",t:"Eat iron-rich foods with Vitamin C (lemon/amla) to boost absorption."},{e:"🦴",n:"Calcium",t:"Ragi, sesame seeds, dairy, and dark leafy greens are excellent sources."},{e:"🐟",n:"Omega-3 (ALA)",t:"1 tbsp flaxseeds + 5 walnuts daily covers plant-based omega-3 needs."},{e:"☀️",n:"Vitamin D",t:"15–20 min daily sunlight. Consider supplement if levels are low."}].map(({e,n,t,urg})=>`<div class="nw-item"><span class="nw-e">${e}</span><div><div class="nw-n" style="color:${urg?"#E84141":"#1C110A"}">${n}</div><div class="nw-t">${t}</div></div></div>`).join("")}
+    </div>
+    <button class="edit-btn" onclick="editProfile()">✏️ Edit Profile</button>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  MODAL: ADD FOOD
+// ═══════════════════════════════════════════
+function renderModal(){
+  if(!S.modal)return"";
+  const meal=MEAL_LABELS[S.addTo];
+  let body="";
+  if(S.selFood){
+    const f=S.selFood,q=S.qty;
+    body=`<div class="fd-box">
+      <div class="fd-e">${f.e}</div>
+      <div class="fd-n">${f.n}</div>
+      <div class="fd-u">${f.u}</div>
+      <div class="fd-mac">
+        <span style="color:#E8541A">${Math.round(f.cal*q)} kcal</span>
+        <span style="color:#5B8DB8">P:${(f.p*q).toFixed(1)}g</span>
+        <span style="color:#F4A826">C:${(f.c*q).toFixed(1)}g</span>
+        <span style="color:#1E8B52">F:${(f.f*q).toFixed(1)}g</span>
+      </div>
+    </div>
+    <div class="qty-sec">
+      <label>Servings (1 serving = ${f.u})</label>
+      <div class="qty-row">
+        <button class="qbtn" onclick="chgQty(-0.5)">−</button>
+        <div class="qval">${q}×</div>
+        <button class="qbtn" onclick="chgQty(0.5)">+</button>
+      </div>
+    </div>
+    <div class="mt-lbl">Add to meal</div>
+    <div class="mt-row">${MEALS.map(m=>`<button class="mt-btn ${S.addTo===m?"on":""}" onclick="setAddTo('${m}')">${MEAL_LABELS[m].split(" ")[0]}</button>`).join("")}</div>
+    <button class="btn-confirm" onclick="confirmAdd()">✓ Add to Diary</button>
+    <button class="btn-back" onclick="S.selFood=null;updateModal()">← Back to Search</button>`;
+  }else{
+    const q=S.mQ.toLowerCase();
+    const foods=FOODS.filter(f=>f.n.toLowerCase().includes(q)).slice(0,30);
+    body=`<div class="srch"><span class="srch-ic">🔍</span>
+      <input id="mq" value="${S.mQ}" placeholder="Search 108 Indian foods…" oninput="modalSearch(this.value)" autocomplete="off">
+    </div>
+    <div style="font-size:12px;color:#7A5C48;margin-bottom:9px">${foods.length} results — tap to select</div>
+    <div id="mlist">${foods.map(f=>fcard(f,true,true)).join("")}</div>`;
+  }
+  return `<div class="ov fi" onclick="closeModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sh-hdr">
+        <div class="sh-t">Add to ${meal}</div>
+        <button class="closebtn" onclick="closeModal()">✕</button>
+      </div>
+      ${body}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+const NAV=[{id:"home",ic:"📊",lbl:"Home"},{id:"diary",ic:"📔",lbl:"Diary"},{id:"foods",ic:"📚",lbl:"Foods"},{id:"plans",ic:"⭐",lbl:"Plans"},{id:"profile",ic:"👤",lbl:"Profile"}];
+function renderNav(){
+  return NAV.map(({id,ic,lbl})=>`<button class="ni ${S.tab===id?"on":""}" onclick="setTab('${id}')">
+    <span class="ni-ic">${ic}</span>
+    <span class="ni-lbl">${lbl}</span>
+    ${S.tab===id?"<div class='ni-bar'></div>":"<div style='height:5px'></div>"}
+  </button>`).join("");
+}
+
+// ═══════════════════════════════════════════
+//  MASTER RENDER
+// ═══════════════════════════════════════════
+function render(){
+  if(!S.profile){
+    document.getElementById("s-setup").style.display="block";
+    document.getElementById("s-app").style.display="none";
+    renderSetup();
+    return;
+  }
+  document.getElementById("s-setup").style.display="none";
+  document.getElementById("s-app").style.display="block";
+  NAV.forEach(({id})=>{
+    const el=document.getElementById("tab-"+id);
+    el.style.display=S.tab===id?"block":"none";
+    if(S.tab===id){
+      const html={home:renderHome,diary:renderDiary,foods:renderFoods,plans:renderPlans,profile:renderProfile}[id]();
+      el.innerHTML=html;
+    }
+  });
+  document.getElementById("bnav").innerHTML=renderNav();
+  document.getElementById("modal-root").innerHTML=renderModal();
+  if(S.modal&&!S.selFood){
+    const inp=document.getElementById("mq");
+    if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
+  }
+}
+function updateModal(){
+  document.getElementById("modal-root").innerHTML=renderModal();
+  if(!S.selFood){const inp=document.getElementById("mq");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
+}
+function refreshTab(){
+  const el=document.getElementById("tab-"+S.tab);
+  if(!el)return;
+  const html={home:renderHome,diary:renderDiary,foods:renderFoods,plans:renderPlans,profile:renderProfile}[S.tab]();
+  el.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════
+//  SETUP SCREEN
+// ═══════════════════════════════════════════
+function renderSetup(){
+  const sf=S.sf;
+  document.getElementById("s-setup").innerHTML=`
+  <div class="setup-bg">
+    <div class="card-white">
+      <div class="logo"><div class="lamp">🪔</div><h1>AaharTrack</h1><p>Indian Vegetarian Nutrition Tracker</p></div>
+      <div class="fg"><label>Your Name</label><input id="sf-n" placeholder="e.g. Priya" value="${sf.name}" oninput="S.sf.name=this.value"></div>
+      <div class="row2">
+        <div class="fg"><label>Age (yrs)</label><input type="number" id="sf-a" placeholder="25" value="${sf.age}" oninput="S.sf.age=this.value"></div>
+        <div class="fg"><label>Weight (kg)</label><input type="number" id="sf-w" placeholder="70" value="${sf.weight}" oninput="S.sf.weight=this.value"></div>
+      </div>
+      <div class="fg"><label>Height (cm)</label><input type="number" id="sf-h" placeholder="170" value="${sf.height}" oninput="S.sf.height=this.value"></div>
+      <div class="fg"><label>Gender</label><div class="rg">
+        <button class="rb ${sf.gender==="male"?"on":""}" onclick="setSF('gender','male')">♂ Male</button>
+        <button class="rb ${sf.gender==="female"?"on":""}" onclick="setSF('gender','female')">♀ Female</button>
+      </div></div>
+      <div class="fg"><label>Activity Level</label>
+        <select onchange="S.sf.activity=this.value">
+          <option value="sedentary" ${sf.activity==="sedentary"?"selected":""}>🪑 Sedentary (desk job, no exercise)</option>
+          <option value="light" ${sf.activity==="light"?"selected":""}>🚶 Lightly Active (1–3 days/week)</option>
+          <option value="moderate" ${sf.activity==="moderate"?"selected":""}>🏃 Moderately Active (3–5 days/week)</option>
+          <option value="active" ${sf.activity==="active"?"selected":""}>💪 Very Active (6–7 days/week)</option>
+          <option value="veryactive" ${sf.activity==="veryactive"?"selected":""}>🔥 Extra Active (athlete/physical job)</option>
+        </select>
+      </div>
+      <div class="fg"><label>My Goal</label><div class="rg">
+        <button class="rb ${sf.goal==="lose"?"on":""}" onclick="setSF('goal','lose')">⬇ Lose</button>
+        <button class="rb ${sf.goal==="maintain"?"on":""}" onclick="setSF('goal','maintain')">⚖ Maintain</button>
+        <button class="rb ${sf.goal==="gain"?"on":""}" onclick="setSF('goal','gain')">⬆ Gain</button>
+      </div></div>
+      <button class="btn-main" onclick="doSetup()">🚀 Start Tracking</button>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════
+function setSF(k,v){S.sf[k]=v;renderSetup();}
+function doSetup(){
+  const nm=document.getElementById("sf-n")?.value.trim()||S.sf.name||"Friend";
+  const ag=+document.getElementById("sf-a")?.value||+S.sf.age||25;
+  const wt=+document.getElementById("sf-w")?.value||+S.sf.weight||70;
+  const ht=+document.getElementById("sf-h")?.value||+S.sf.height||170;
+  if(!nm||!ag||!wt||!ht){alert("Please fill in all fields.");return;}
+  S.profile={name:nm,age:ag,gender:S.sf.gender,weight:wt,height:ht,activity:S.sf.activity,goal:S.sf.goal};
+  lsSave("profile",S.profile);
+  S.tab="home";
+  render();
+}
+function editProfile(){
+  const p=S.profile;
+  S.sf={name:p.name,age:String(p.age),gender:p.gender,weight:String(p.weight),height:String(p.height),activity:p.activity,goal:p.goal};
+  S.profile=null;
+  render();
+}
+function setTab(t){S.tab=t;render();}
+function openModal(meal){S.modal=true;S.addTo=meal;S.selFood=null;S.mQ="";render();}
+function closeModal(e){if(!e||e.target.classList.contains("ov")){S.modal=false;S.selFood=null;render();}}
+function pickFood(id){S.selFood=FOODS.find(f=>f.id===id);S.qty=1;updateModal();}
+function chgQty(d){S.qty=Math.max(0.5,+(S.qty+d).toFixed(1));updateModal();}
+function setAddTo(m){S.addTo=m;updateModal();}
+function confirmAdd(){
+  const f=S.selFood,q=S.qty;
+  const item={...f,cal:Math.round(f.cal*q),p:+(f.p*q).toFixed(1),c:+(f.c*q).toFixed(1),f:+(f.f*q).toFixed(1),fi:+(f.fi*q).toFixed(1),key:Date.now()};
+  S.log[S.addTo]=[...S.log[S.addTo],item];
+  S.modal=false;S.selFood=null;
+  saveAll();render();
+}
+function delItem(meal,key){
+  S.log[meal]=S.log[meal].filter(i=>i.key!=key);
+  saveAll();refreshTab();
+}
+function tapWater(i){S.water=i<S.water?S.water-1:i+1;lsSave("water_"+today(),S.water);refreshTab();}
+function dbSearch(v){S.dbQ=v;const q=v.toLowerCase();const list=FOODS.filter(f=>(S.dbCat==="All"||f.cat===S.dbCat)&&f.n.toLowerCase().includes(q));const el=document.getElementById("dblist");if(el)el.innerHTML=list.map(f=>fcard(f,false,true)).join("");}
+function setDbCat(c){S.dbCat=c;render();}
+function modalSearch(v){S.mQ=v;const q=v.toLowerCase();const foods=FOODS.filter(f=>f.n.toLowerCase().includes(q)).slice(0,30);const el=document.getElementById("mlist");if(el)el.innerHTML=foods.map(f=>fcard(f,true,true)).join("");}
+function togglePlan(i){S.planOpen[i]=!S.planOpen[i];render();}
+function setPlanDay(pi,di){S.planDay[pi]=di;render();}
+function dismissBanner(){S.showBanner=false;lsSave("banner_dismissed",false);refreshTab();}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+loadAll();
+render();
+</script>
+</body>
+</html>
